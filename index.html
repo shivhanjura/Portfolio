@@ -3,514 +3,655 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shiv Hanjura — Backend & AI/ML</title>
-<meta name="description" content="Shiv Hanjura — CS undergrad building backend systems, AI/ML, and security-minded software.">
+<title>Shiv Hanjura — The Portfolio Issue</title>
+<meta name="description" content="Shiv Hanjura — CS undergrad building backend systems, AI/ML, and security-minded software. Read the portfolio as a magazine.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
 <style>
   :root{
-    
-    --bg: #0E1116;
-    --surface: #161B22;
-    --surface-2: #1D2430;
-    --line: #2A313D;
-    --text: #E7E9EC;
-    --muted: #8B93A1;
-    --amber: #90EE90;
-    --teal: #3DDC97;
-    --mono: 'IBM Plex Mono', monospace;
-    --sans: 'IBM Plex Sans', sans-serif;
-    --cursor-x: 0px;
-    --cursor-y: 0px;
+    --PW:640px; --PH:860px;
+    --red:#d8202b; --ink:#141414; --paper:#fbfaf6; --grey:#6d6b66; --rule:#d9d6cd;
+    --head:'Playfair Display','Times New Roman',serif;
+    --body:'Source Serif 4',Georgia,serif;
+    --sans:'Libre Franklin','Helvetica Neue',Arial,sans-serif;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:var(--sans);
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
-  }
-  a{color:inherit;}
-  ::selection{background:var(--amber); color:#0E1116;}
+  html,body{background:#d6d3cb;}
+  body{font-family:var(--body); color:var(--ink); -webkit-font-smoothing:antialiased;}
+  a{color:inherit; text-decoration:none;}
 
-  .wrap{max-width:960px; margin:0 auto; padding:0 24px;}
+  /* ---------- scroll driver + stage ---------- */
+  #scroller{height:calc(100vh * (1 + 6 * 0.85));}
+  .stage{
+    position:fixed; inset:0; overflow:hidden; perspective:2600px;
+    background:radial-gradient(ellipse at 50% 40%, #efede8 0%, #d9d6ce 60%, #c4c0b6 100%);
+  }
+  .scaler{position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d;}
+  .ground{
+    position:absolute; top:calc(var(--PH) / -2); height:var(--PH); left:0; width:0;
+    box-shadow:0 28px 50px -6px rgba(0,0,0,.38), 0 6px 14px rgba(0,0,0,.2);
+    transform:translateZ(-8px);
+  }
+  .board{position:absolute; left:0; top:calc(var(--PH) / -2); width:var(--PW); height:var(--PH); background:#ebe8df; transform:translateZ(-2px);}
+  .leaf{
+    position:absolute; left:0; top:calc(var(--PH) / -2); width:var(--PW); height:var(--PH);
+    transform-origin:0 50%; transform-style:preserve-3d;
+    box-shadow:0 0 6px rgba(0,0,0,.12);
+  }
+  .face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden;}
+  .face.back{transform:rotateY(180deg);}
+  .shade{position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; z-index:20;}
 
-  /* subtle scanline / grid backdrop */
-  body::before{
-    content:"";
-    position:fixed; inset:0; z-index:-1;
-    background-image:
-      radial-gradient(ellipse 380px 300px at calc(var(--cursor-x) + 25px) calc(var(--cursor-y) + 15px), rgba(180,180,180,0.28) 0%, rgba(180,180,180,0.12) 35%, transparent 65%),
-      radial-gradient(circle 220px at var(--cursor-x) var(--cursor-y), rgba(200,200,200,0.22) 0%, rgba(200,200,200,0.05) 45%, transparent 70%),
-      radial-gradient(ellipse 250px 180px at calc(var(--cursor-x) - 35px) calc(var(--cursor-y) - 40px), rgba(190,190,190,0.18) 0%, transparent 55%),
-      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
-    background-size: auto, auto, auto, 42px 42px, 42px 42px;
-    filter: blur(2px);
-  }
+  /* ---------- page base ---------- */
+  .page{position:relative; width:100%; height:100%; background:var(--paper); padding:46px 50px 62px; overflow:hidden;
+        font-size:13px; line-height:1.5; hyphens:auto; -webkit-hyphens:auto;}
+  /* spine gutter + outer red rule, like a printed spread */
+  .page.l::after,.page.r::after{content:""; position:absolute; top:0; bottom:0; width:70px; pointer-events:none; z-index:10;}
+  .page.l::after{right:0; background:linear-gradient(to left, rgba(0,0,0,.20), rgba(0,0,0,0));}
+  .page.r::after{left:0;  background:linear-gradient(to right, rgba(0,0,0,.20), rgba(0,0,0,0));}
+  .page.l::before,.page.r::before{content:""; position:absolute; top:0; bottom:0; width:6px; background:var(--red); z-index:11;}
+  .page.l::before{left:14px;}
+  .page.r::before{right:14px;}
+  .page.l{padding-left:58px;} .page.r{padding-right:58px;}
 
-  /* ---- nav ---- */
-  header{
-    position:sticky; top:0; z-index:50;
-    background:rgba(14,17,22,0.85);
-    backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line);
-  }
-  nav{
-    max-width:960px; margin:0 auto; padding:16px 24px;
-    display:flex; justify-content:space-between; align-items:center;
-  }
-  .logo{font-family:var(--mono); font-size:14px; letter-spacing:0.02em; color:var(--text);}
-  .logo span{color:var(--amber);}
-  .navlinks{display:flex; gap:28px; font-family:var(--mono); font-size:13px;}
-  .navlinks a{color:var(--muted); text-decoration:none; transition:color .15s;}
-  .navlinks a:hover{color:var(--amber);}
-  @media (max-width:600px){ .navlinks{display:none;} }
+  .folio{position:absolute; bottom:22px; left:58px; right:58px; display:flex; align-items:center; gap:12px;
+         font:700 10px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--ink);}
+  .folio b{font-size:12px;}
+  .page.r .folio{justify-content:flex-end;}
+  .folio i{font-style:normal; color:var(--grey); font-weight:600;}
 
-  /* ---- hero ---- */
-  .hero{padding:96px 0 72px;}
-  .stamp{
-    display:inline-flex; align-items:center; gap:8px;
-    font-family:var(--mono); font-size:11.5px; letter-spacing:0.12em;
-    color:var(--teal); border:1px solid rgba(61,220,151,0.35);
-    background:rgba(61,220,151,0.06);
-    padding:6px 12px; border-radius:3px; text-transform:uppercase;
-    margin-bottom:28px;
-  }
-  .stamp::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 8px var(--teal);}
-  .hero h1{
-    font-size:clamp(34px, 6vw, 56px);
-    font-weight:700; letter-spacing:-0.02em; line-height:1.08;
-    margin-bottom:18px;
-  }
-  .hero h1 .accent{color:var(--amber);}
-  .hero p.lead{
-    font-size:18px; color:var(--muted); max-width:560px; margin-bottom:36px;
-  }
-  .cta-row{display:flex; flex-wrap:wrap; gap:12px;}
-  .btn{
-    font-family:var(--mono); font-size:13px; padding:11px 20px;
-    border-radius:3px; text-decoration:none; border:1px solid var(--line);
-    transition:all .15s; display:inline-flex; align-items:center; gap:8px;
-  }
-  .btn-primary{background:var(--amber); color:#0E1116; border-color:var(--amber); font-weight:600;}
-  .btn-primary:hover{background:#2d5a2d;}
-  .btn-ghost{color:var(--text); border-color:var(--line);}
-  .btn-ghost:hover{border-color:var(--muted);}
+  .kicker{font:800 10.5px/1 var(--sans); letter-spacing:.2em; text-transform:uppercase; color:var(--red); margin-bottom:12px;}
+  .hed{font:900 46px/.98 var(--head); text-transform:uppercase; letter-spacing:-.01em;}
+  .hed.m{font-size:38px;}
+  .hed.s{font-size:31px;}
+  .dek{font:700 14.5px/1.42 var(--body); margin:14px 0 8px;}
+  .byline{font:600 10px/1 var(--sans); letter-spacing:.08em; color:var(--grey); text-transform:uppercase; margin:6px 0 16px;}
+  .byline b{color:var(--red);}
+  .no{font:800 12px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--red);}
+  .cols{column-count:2; column-gap:24px; text-align:justify;}
+  .cols p{margin-bottom:9px;}
+  .cols p:last-child{margin-bottom:0;}
+  .drop::first-letter{float:left; font:900 56px/.8 var(--head); color:var(--red); padding:5px 8px 0 0;}
+  p.lead{font-weight:700;}
 
-  /* ---- bookmark bar (bottom shortcuts) ---- */
-  .bookmark-bar{
-    position:fixed; left:50%; transform:translateX(-50%);
-    bottom:28px; display:flex; gap:14px; z-index:60;
-    pointer-events:auto;
-  }
-  .bookmark{
-    width:160px; height:78px; background:var(--surface); border:1px solid var(--line);
-    border-radius:10px; display:flex; align-items:center; justify-content:center;
-    font-family:var(--mono); color:var(--muted); cursor:pointer; transition:all .18s;
-    box-shadow:0 6px 18px rgba(0,0,0,0.45);
-  }
-  .bookmark .label{font-size:14px; font-weight:600; color:var(--text);}
-  .bookmark:hover{height:106px; transform:translateY(-8px) scale(1.02); color:var(--amber);} 
+  /* image slots */
+  .shot{position:relative; margin:0; background:#e4e1da; overflow:hidden;}
+  .shot img{display:block; width:100%; height:100%; object-fit:cover;}
+  .shot .ph{display:none; position:absolute; inset:0; align-items:center; justify-content:center; flex-direction:column; gap:6px; text-align:center;
+            background:repeating-linear-gradient(135deg,#e6e3dc 0 10px,#ddd9d0 10px 20px); color:#8a867d; font:700 10px/1.3 var(--sans); letter-spacing:.14em; text-transform:uppercase; padding:10px;}
+  .shot .ph code{font:500 11px/1.2 ui-monospace,Menlo,Consolas,monospace; letter-spacing:0; text-transform:none; color:#5d5a53; background:rgba(255,255,255,.65); padding:3px 7px;}
+  .shot.empty img{display:none;}
+  .shot.empty .ph{display:flex;}
+  figure.cap{margin:0;}
+  figure.cap figcaption,.cap-t{font:400 9.5px/1.35 var(--sans); color:var(--grey); margin-top:5px;}
+  figcaption b,.cap-t b{color:var(--red); font-weight:800; letter-spacing:.1em; text-transform:uppercase; margin-right:5px;}
 
-  /* ---- expanding panel overlay ---- */
-  .panel-overlay{
-    position:fixed; inset:0; z-index:80; display:flex; align-items:flex-start; justify-content:center;
-    padding:48px; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .28s ease, visibility .2s;
-    background:linear-gradient(180deg, rgba(14,17,22,0.88), rgba(14,17,22,0.96));
-  }
-  .panel-overlay.open{opacity:1; visibility:visible; pointer-events:auto;}
-  .panel{
-    width:100%; max-width:1100px; height:calc(100vh - 96px); background:var(--surface-2); border:1px solid var(--line);
-    border-radius:10px; overflow:auto; padding:28px; box-shadow:0 20px 60px rgba(0,0,0,0.6);
-  }
-  .panel-close{
-    position:fixed; right:28px; top:22px; z-index:90; background:transparent; border:1px solid var(--line);
-    color:var(--text); font-size:22px; width:44px; height:44px; border-radius:8px; cursor:pointer;
-  }
-  .panel-content{color:var(--text);}
-  @media (max-width:900px){ .bookmark{width:120px; height:70px;} .bookmark:hover{height:96px;} }
+  /* pull quote — red block like the reference */
+  .pull{background:var(--red); color:#fff; padding:16px 18px 14px; font:400 italic 15px/1.35 var(--body);}
+  .pull small{display:block; text-align:right; margin-top:8px; font:600 10px/1 var(--sans); font-style:normal; letter-spacing:.08em;}
 
-  /* ---- section shell ---- */
-  section{padding:64px 0; border-top:1px solid var(--line);}
-  .eyebrow{
-    font-family:var(--mono); font-size:12px; color:var(--amber);
-    text-transform:uppercase; letter-spacing:0.14em; margin-bottom:10px;
-    display:flex; align-items:center; gap:10px;
-  }
-  .eyebrow::after{content:""; flex:1; height:1px; background:var(--line);}
-  h2.title{font-size:26px; font-weight:700; margin-bottom:8px;}
-  .section-sub{color:var(--muted); margin-bottom:36px; max-width:600px;}
+  .tagline{font:600 10.5px/1.5 var(--sans); letter-spacing:.04em; color:var(--grey);}
+  .tagline b{color:var(--ink);}
+  .rule{border:0; border-top:3px solid var(--ink); margin:14px 0 12px;}
+  .rule.thin{border-top:1px solid var(--rule); margin:10px 0;}
 
-  /* ---- experience ---- */
-  .log-entry{
-    background:var(--surface); border:1px solid var(--line); border-radius:6px;
-    padding:24px; margin-bottom:16px;
-  }
-  .log-head{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:6px;}
-  .log-id{font-family:var(--mono); font-size:11px; color:var(--muted);}
-  .log-title{font-size:17px; font-weight:600;}
-  .log-org{color:var(--amber); font-weight:600;}
-  .log-date{font-family:var(--mono); font-size:12px; color:var(--muted);}
-  .log-entry ul{margin:14px 0 0 18px; color:var(--muted); font-size:14.5px;}
-  .log-entry li{margin-bottom:6px;}
-  .tag-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;}
-  .tag{
-    font-family:var(--mono); font-size:11px; color:var(--muted);
-    border:1px solid var(--line); padding:3px 9px; border-radius:3px;
-  }
+  /* ================= COVER ================= */
+  .cover{padding:0; background:#fff;}
+  .cover::before,.cover::after{display:none !important;}
+  .cover .frame{position:absolute; inset:0; border:16px solid var(--red); z-index:6; pointer-events:none;}
+  .masthead{position:absolute; top:16px; left:16px; right:16px; background:#fff; z-index:4; padding:6px 0 8px; text-align:center;}
+  .masthead h1{font:900 148px/.95 var(--head); color:var(--red); letter-spacing:.02em;}
+  .masthead p{font:700 9.5px/1 var(--sans); letter-spacing:.24em; text-transform:uppercase; color:var(--ink); padding:8px 0 2px; border-top:1px solid var(--rule); margin:4px 24px 0;}
+  .cover-photo{position:absolute; top:206px; left:16px; right:16px; bottom:16px; background:linear-gradient(160deg,#4a4843,#1d1c1a);}
+  .cover-photo .shot{position:absolute; inset:0; background:transparent;}
+  .cover-photo .shot img{object-position:50% 12%;}
+  .cover-photo .ph{background:repeating-linear-gradient(135deg,#46443f 0 12px,#3c3a36 12px 24px); color:#b9b5ab;}
+  .cover-photo .ph code{background:rgba(0,0,0,.4); color:#e6e2d8;}
+  .cover-lines{position:absolute; left:16px; right:16px; bottom:16px; z-index:5; padding:90px 34px 34px; color:#fff;
+               background:linear-gradient(to top, rgba(0,0,0,.82), rgba(0,0,0,.45) 55%, rgba(0,0,0,0));}
+  .cover-lines .tag{display:inline-block; background:var(--red); font:800 10px/1 var(--sans); letter-spacing:.18em; padding:6px 9px; margin-bottom:12px; text-transform:uppercase;}
+  .cover-lines h2{font:900 38px/1.02 var(--head); text-transform:uppercase; max-width:470px;}
+  .cover-lines p{font:600 11px/1.5 var(--sans); letter-spacing:.06em; margin-top:12px; opacity:.92;}
+  .scroll-hint{position:absolute; right:34px; bottom:36px; font:800 10px/1 var(--sans); letter-spacing:.2em; text-transform:uppercase; color:#fff;
+               border:1.5px solid rgba(255,255,255,.8); padding:9px 12px; animation:bob 1.8s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 
-  /* ---- projects ---- */
-  .proj-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
-  @media (max-width:700px){ .proj-grid{grid-template-columns:1fr;} }
-  .proj-card{
-    background:var(--surface); border:1px solid var(--line); border-radius:6px;
-    padding:22px; display:flex; flex-direction:column; transition:border-color .15s, transform .15s;
-  }
-  .proj-card:hover{border-color:var(--amber); transform:translateY(-2px);}
-  .proj-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;}
-  .proj-id{font-family:var(--mono); font-size:10.5px; color:var(--muted);}
-  .status{
-    font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.08em;
-    padding:2px 8px; border-radius:20px; white-space:nowrap;
-  }
-  .status-shipped{color:var(--teal); background:rgba(61,220,151,0.08); border:1px solid rgba(61,220,151,0.3);}
-  .status-active{color:var(--amber); background:rgba(232,163,61,0.08); border:1px solid rgba(232,163,61,0.3);}
-  .proj-card h3{font-size:16.5px; margin-bottom:8px;}
-  .proj-card p{color:var(--muted); font-size:14px; flex:1; margin-bottom:14px;}
-  .proj-stack{display:flex; flex-wrap:wrap; gap:6px;}
-  .proj-stack span{font-family:var(--mono); font-size:10.5px; color:var(--muted); border:1px solid var(--line); padding:2px 7px; border-radius:3px;}
+  /* ================= INDEX ================= */
+  .toc{margin-top:22px; border-top:3px solid var(--ink);}
+  .toc a{display:grid; grid-template-columns:78px 1fr 44px; align-items:center; padding:19px 0; border-bottom:1px solid var(--rule); transition:background .2s, padding .2s;}
+  .toc a:hover{background:rgba(216,32,43,.06); padding-left:10px;}
+  .toc .n{font:900 44px/1 var(--head); color:var(--red);}
+  .toc h3{font:800 25px/1.1 var(--head); text-transform:uppercase;}
+  .toc p{font:italic 400 12.5px/1.4 var(--body); color:var(--grey); margin-top:4px;}
+  .toc .pg{font:800 12px/1 var(--sans); text-align:right; letter-spacing:.08em;}
+  .toc a:hover h3{color:var(--red);}
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:0; border-top:3px solid var(--ink); margin-top:22px;}
+  .stats div{padding:20px 12px 20px 0; border-bottom:1px solid var(--rule);}
+  .stats div:nth-child(even){padding-left:14px; border-left:1px solid var(--rule);}
+  .stats b{display:block; font:900 38px/1 var(--head); color:var(--red);}
+  .stats span{font:600 10.5px/1.35 var(--sans); letter-spacing:.04em; color:var(--grey); text-transform:uppercase;}
+  .howto{border:2px solid var(--ink); padding:18px 18px; margin-top:28px;}
+  .howto h4{font:800 10.5px/1 var(--sans); letter-spacing:.18em; text-transform:uppercase; color:var(--red); margin-bottom:8px;}
+  .howto li{font:600 11.5px/1.5 var(--sans); list-style:none;}
+  .howto li::before{content:"→ "; color:var(--red); font-weight:800;}
 
-  /* ---- skills ---- */
-  .skill-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:28px;}
-  @media (max-width:600px){ .skill-grid{grid-template-columns:1fr;} }
-  .skill-cat h4{font-family:var(--mono); font-size:12px; color:var(--amber); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:12px;}
-  .skill-list{display:flex; flex-wrap:wrap; gap:8px;}
-  .skill-list span{font-size:13.5px; background:var(--surface); border:1px solid var(--line); padding:6px 12px; border-radius:3px;}
+  /* ================= INTRO ================= */
+  .bigyear{font:900 104px/.9 var(--head); color:var(--red); letter-spacing:.06em; display:grid; grid-template-columns:repeat(2,auto); width:max-content; column-gap:.1em;}
+  .shortlist{border-top:3px solid var(--ink); margin-top:18px;}
+  .shortlist dl{display:grid; grid-template-columns:110px 1fr; }
+  .shortlist dt{font:800 9.5px/1.4 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--red); padding:14px 0; border-bottom:1px solid var(--rule);}
+  .shortlist dd{font:600 13px/1.4 var(--body); padding:13px 0; border-bottom:1px solid var(--rule);}
 
-  /* ---- leadership ---- */
-  .lead-box{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:24px;}
-  .lead-box h3{margin-bottom:6px; font-size:16.5px;}
-  .lead-box .role{color:var(--amber); font-family:var(--mono); font-size:12px; margin-bottom:12px; display:block;}
-  .lead-box p{color:var(--muted); font-size:14.5px;}
+  /* ================= EXPERIENCE ================= */
+  .meta{display:flex; flex-wrap:wrap; gap:6px 14px; font:700 10.5px/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; padding:10px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);}
+  .meta span:first-child{color:var(--red);}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chips span{font:700 10px/1 var(--sans); letter-spacing:.06em; text-transform:uppercase; border:1.5px solid var(--ink); padding:6px 8px;}
+  .chips.inv span{border-color:#fff; color:#fff;}
+  .redbox{background:var(--red); color:#fff; padding:14px 16px;}
+  .redbox h4{font:800 10px/1 var(--sans); letter-spacing:.18em; text-transform:uppercase; margin-bottom:10px;}
+  .bignum{display:flex; align-items:baseline; gap:10px;}
+  .bignum b{font:900 74px/.9 var(--head); color:var(--red);}
+  .bignum span{font:700 11px/1.3 var(--sans); letter-spacing:.1em; text-transform:uppercase;}
 
-  /* ---- contact ---- */
-  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:40px;}
-  @media (max-width:700px){ .contact-grid{grid-template-columns:1fr;} }
-  .contact-links{display:flex; flex-direction:column; gap:14px;}
-  .contact-links a{
-    display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:14px;
-    color:var(--text); text-decoration:none; padding:12px 16px; background:var(--surface);
-    border:1px solid var(--line); border-radius:5px; transition:border-color .15s;
-  }
-  .contact-links a:hover{border-color:var(--amber);}
-  form{display:flex; flex-direction:column; gap:12px;}
-  input, textarea{
-    background:var(--surface); border:1px solid var(--line); border-radius:5px;
-    color:var(--text); font-family:var(--sans); font-size:14px; padding:12px 14px;
-    resize:vertical;
-  }
-  input:focus, textarea:focus{outline:2px solid var(--amber); outline-offset:1px; border-color:var(--amber);}
-  form button{
-    font-family:var(--mono); font-size:13px; padding:12px; border-radius:5px;
-    background:var(--amber); color:#0E1116; border:none; font-weight:600; cursor:pointer;
-    transition:background .15s;
-  }
-  form button:hover{background:#f0b256;}
-  .form-note{font-size:12px; color:var(--muted); font-family:var(--mono);}
+  /* ================= PROJECTS ================= */
+  .proj{display:grid; grid-template-columns:215px 1fr; gap:18px; padding:17px 0; border-top:1px solid var(--rule);}
+  .proj.flip{grid-template-columns:1fr 215px;}
+  .proj.flip .shot-wrap{order:2;}
+  .proj .shot{height:162px;}
+  .proj h3{font:900 21px/1.08 var(--head); margin:5px 0 7px;}
+  .proj p{font-size:12.4px; line-height:1.48; text-align:justify;}
+  .proj .st{font:700 9px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; margin-left:8px; padding:3px 6px; background:var(--ink); color:#fff;}
+  .proj .st.live{background:var(--red);}
+  .proj .stack{margin-top:8px; font:700 9.5px/1.5 var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--grey);}
+  .proj .stack b{color:var(--ink);}
+  .proj .shot-wrap .cap-t{margin-top:4px;}
 
-  footer{padding:32px 0; text-align:center; color:var(--muted); font-family:var(--mono); font-size:12px; border-top:1px solid var(--line);}
+  /* ================= SKILLS ================= */
+  .bigmenu{border-top:3px solid var(--ink); margin-top:16px;}
+  .bigmenu div{display:flex; align-items:baseline; justify-content:space-between; border-bottom:1px solid var(--rule); padding:13px 0 11px;}
+  .bigmenu b{font:800 30px/1 var(--head);}
+  .bigmenu span{font:800 10px/1 var(--sans); letter-spacing:.16em; color:var(--red);}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; border-top:3px solid var(--ink);}
+  .grid3 span{font:700 17px/1.2 var(--head); padding:16px 8px 15px 0; border-bottom:1px solid var(--rule);}
+  .sec-h{font:800 10.5px/1 var(--sans); letter-spacing:.2em; text-transform:uppercase; color:var(--red); margin:22px 0 10px;}
+  .domain{display:grid; grid-template-columns:50px 1fr; align-items:center; padding:12px 0; border-bottom:1px solid var(--rule);}
+  .domain i{font:900 30px/1 var(--head); color:var(--red); font-style:normal;}
+  .domain b{font:800 20px/1.1 var(--head); text-transform:uppercase;}
 
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto;}
-    *{transition:none !important;}
-  }
+  /* ================= BACK COVER ================= */
+  .back-cover{padding:0; background:#fff;}
+  .back-cover::before,.back-cover::after{display:none !important;}
+  .back-cover .frame{position:absolute; inset:0; border:16px solid var(--red); pointer-events:none; z-index:3;}
+  .bc-in{position:absolute; inset:16px; display:flex; flex-direction:column; justify-content:center; padding:0 54px; text-align:left;}
+  .bc-in .kicker{margin-bottom:16px;}
+  .bc-in h2{font:900 72px/.96 var(--head); text-transform:uppercase; letter-spacing:-.01em;}
+  .bc-in h2 em{font-style:normal; color:var(--red);}
+  .bc-in .sub{font:italic 400 16px/1.4 var(--body); margin:20px 0 28px; max-width:420px; color:#333;}
+  .contact a{display:grid; grid-template-columns:96px 1fr; padding:13px 0; border-top:1px solid var(--rule); align-items:baseline; transition:color .2s;}
+  .contact a:last-child{border-bottom:1px solid var(--rule);}
+  .contact a span{font:800 10px/1 var(--sans); letter-spacing:.18em; text-transform:uppercase; color:var(--red);}
+  .contact a b{font:700 17px/1.2 var(--head);}
+  .contact a:hover b{color:var(--red);}
+  .bc-foot{position:absolute; left:54px; right:54px; bottom:36px; display:flex; justify-content:space-between; align-items:flex-end;}
+  .bc-foot .links{font:700 10px/1.8 var(--sans); letter-spacing:.14em; text-transform:uppercase;}
+  .bc-foot .links a:hover{color:var(--red);}
+  .barcode{width:170px; white-space:nowrap; text-align:center; font:600 8px/1 var(--sans); letter-spacing:.1em;}
+  .barcode i{display:block; height:46px; background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px,#111 8px 11px,#fff 11px 12px); margin-bottom:4px;}
+
+  /* ---------- chapter nav ---------- */
+  .nav{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:50; display:flex; gap:2px; padding:4px;
+       background:rgba(20,20,20,.88); backdrop-filter:blur(8px); border-radius:2px;}
+  .nav button{all:unset; cursor:pointer; font:700 10px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:#cfcbc2; padding:9px 12px; transition:background .2s,color .2s;}
+  .nav button:hover{color:#fff;}
+  .nav button.on{background:var(--red); color:#fff;}
+  @media (max-width:760px){ .nav button{padding:8px 7px; font-size:8.5px; letter-spacing:.08em;} }
+
+  @media (prefers-reduced-motion: reduce){ .scroll-hint{animation:none;} }
 </style>
 </head>
 <body>
 
-<header>
-  <nav>
-    <div class="logo">SHIV<span>.</span>HANJURA</div>
-    <div class="navlinks">
-      <a href="#experience">Experience</a>
-      <a href="#projects">Projects</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact">Contact</a>
-    </div>
-  </nav>
-</header>
+<div id="scroller"></div>
 
-<main class="wrap">
+<div class="stage" id="stage">
+  <div class="scaler" id="scaler">
+    <div class="ground" id="ground"></div>
+    <div class="board"></div>
 
-  <section class="hero" style="border-top:none;">
-    <div class="stamp">Status: Open to opportunities</div>
-    <h1>Shiv builds<br>backend systems <span class="accent">&amp;</span> AI/ML.</h1>
-    <p class="lead">Computer Science undergrad at VIT Chennai with hands-on experience in enterprise data security, and a track record of shipping full-stack and AI-driven projects — from React frontends to Python ML systems.</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="mailto:shiv.hanjura@gmail.com">Email me</a>
-      <a class="btn btn-ghost" href="https://github.com/shivhanjura" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="btn btn-ghost" href="https://www.linkedin.com/in/shiv-hanjura-7b8510331" target="_blank" rel="noopener">LinkedIn ↗</a>
-    </div>
-  </section>
+    <!-- ===================== LEAF 0 : COVER | INDEX (left) ===================== -->
+    <section class="leaf">
+      <div class="face front"><div class="shade"></div>
+        <div class="page cover">
+          <div class="frame"></div>
+          <div class="masthead">
+            <h1>SHIV</h1>
+            <p>The Portfolio Issue &nbsp;·&nbsp; Backend Systems &amp; AI/ML &nbsp;·&nbsp; 2026</p>
+          </div>
+          <div class="cover-photo">
+            <figure class="shot">
+              <img src="images/cover.jpg" alt="Portrait of Shiv Hanjura" onerror="this.closest('.shot').classList.add('empty')">
+              <div class="ph">Cover portrait<code>images/cover.jpg</code></div>
+            </figure>
+          </div>
+          <div class="cover-lines">
+            <span class="tag">Cover story</span>
+            <h2>Backend systems, AI/ML &amp; learning by shipping</h2>
+            <p>INSIDE &nbsp;—&nbsp; Experience · Projects · Skills</p>
+          </div>
+          <div class="scroll-hint" id="hint">Scroll to open ↓</div>
+        </div>
+      </div>
+      <div class="face back"><div class="shade"></div>
+        <div class="page l">
+          <div class="kicker">In this issue</div>
+          <h2 class="hed">Contents</h2>
+          <nav class="toc">
+            <a href="#intro"      data-go="2"><span class="n">01</span><span><h3>Introduction</h3><p>Meet the engineer behind the issue.</p></span><span class="pg">P. 4</span></a>
+            <a href="#experience" data-go="3"><span class="n">02</span><span><h3>Experience</h3><p>Enterprise data security, and three years of hackathons.</p></span><span class="pg">P. 6</span></a>
+            <a href="#projects"   data-go="4"><span class="n">03</span><span><h3>Projects</h3><p>Six builds, from LLM pipelines to facial recognition.</p></span><span class="pg">P. 8</span></a>
+            <a href="#skills"     data-go="5"><span class="n">04</span><span><h3>Skills</h3><p>The toolbox, and what’s being sharpened next.</p></span><span class="pg">P. 10</span></a>
+            <a href="#contact"    data-go="6"><span class="n">05</span><span><h3>Contact</h3><p>Hope to hear from you soon.</p></span><span class="pg">P. 12</span></a>
+          </nav>
+          <div class="folio"><b>2</b><span>Contents</span><i>The Portfolio Issue</i></div>
+        </div>
+      </div>
+    </section>
 
-  <!-- Bookmark bar: sticky shortcuts that expand into panels -->
-  <div class="bookmark-bar" role="tablist" aria-label="Quick sections">
-    <div class="bookmark" role="button" tabindex="0" data-target="experience">
-      <div class="label">Experience</div>
-    </div>
-    <div class="bookmark" role="button" tabindex="0" data-target="projects">
-      <div class="label">Projects</div>
-    </div>
-    <div class="bookmark" role="button" tabindex="0" data-target="skills">
-      <div class="label">Skills</div>
-    </div>
+    <!-- ===================== LEAF 1 : INDEX (right) | INTRO (left) ===================== -->
+    <section class="leaf">
+      <div class="face front"><div class="shade"></div>
+        <div class="page r">
+          <div class="kicker">From the editor</div>
+          <h2 class="hed m">Built to learn by shipping</h2>
+          <p class="dek">A backend-first engineer’s portfolio, told the way magazines tell stories: one chapter at a time.</p>
+          <div class="byline">Words by <b>Shiv Hanjura</b></div>
+          <div class="cols">
+            <p class="drop">Every project in this issue began as a question about how something works, and ended as something that runs. Some are polished apps, others are weekend experiments, and one is still in progress. All of them were built to learn by shipping.</p>
+            <p>Read on for the story so far: where the work has been done, what it was made with, and where the curiosity is heading next.</p>
+          </div>
+          <div class="stats">
+            <div><b>6</b><span>Projects built</span></div>
+            <div><b>89%</b><span>Sarcasm-detection accuracy, vs. a 64% baseline</span></div>
+            <div><b>14K</b><span>Airline tweets benchmarked</span></div>
+            <div><b>3 yrs</b><span>Leading hackathons at IEEE</span></div>
+          </div>
+          <div class="howto">
+            <h4>How to read this issue</h4>
+            <ul><li>Scroll slowly to turn the pages</li><li>Pick a chapter on the left to drift straight to it</li><li>Arrow keys and the bar below work too</li></ul>
+          </div>
+          <div class="folio"><i>The Portfolio Issue</i><span>Editor’s letter</span><b>3</b></div>
+        </div>
+      </div>
+      <div class="face back"><div class="shade"></div>
+        <div class="page l">
+          <div class="kicker">The Introduction · Cover story</div>
+          <h2 class="hed">Shiv builds backend systems &amp; AI/ML</h2>
+          <p class="dek">A computer science undergraduate at VIT Chennai with hands-on experience in enterprise data security, and a record of shipping full-stack and AI-driven projects.</p>
+          <div class="byline">By <b>Shiv Hanjura</b></div>
+          <figure class="cap">
+            <div class="shot" style="height:250px">
+              <img src="images/intro.jpg" alt="Shiv Hanjura" onerror="this.closest('.shot').classList.add('empty')">
+              <div class="ph">Intro photo<code>images/intro.jpg</code></div>
+            </div>
+            <figcaption><b>Portrait</b>Shiv Hanjura, computer science student and backend engineer.</figcaption>
+          </figure>
+          <div class="cols" style="margin-top:16px">
+            <p class="drop">Shiv Hanjura learns a system by building one. A computer science undergraduate at VIT Chennai, he has moved between worlds that rarely share a desk: React frontends and Python machine-learning pipelines, hackathon logistics and enterprise data security.</p>
+            <p>The common thread is a bias for shipping. A sentiment-analysis bot, a facial-recognition attendance system and a movie recommender all made it out of the notebook and into interactive apps. A screenplay editor lives in a single, dependency-free HTML file.</p>
+          </div>
+          <div class="folio"><b>4</b><span>Introduction</span><i>The Portfolio Issue</i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LEAF 2 : INTRO (right) | EXPERIENCE (left) ===================== -->
+    <section class="leaf">
+      <div class="face front"><div class="shade"></div>
+        <div class="page r">
+          <div class="bigyear"><span>2</span><span>0</span><span>2</span><span>6</span></div>
+          <hr class="rule">
+          <div class="cols">
+            <p class="lead">Today the focus is firmly on the backend.</p>
+            <p>REST APIs, authentication, async processing and AI integrations sit at the centre of the current work, with PostgreSQL, pgvector and retrieval-augmented generation next on the list to master.</p>
+            <p>This summer, that curiosity met the enterprise. At Hero FinCorp, Shiv worked inside a real data-security programme, applying regulation to code and code to regulation.</p>
+            <p>He is now looking for the next problem worth solving.</p>
+          </div>
+          <div class="pull" style="margin-top:20px">“Open to internships, collaborations, and interesting problems.”<small>— Shiv Hanjura</small></div>
+          <div class="shortlist">
+            <dl>
+              <dt>Studying</dt><dd>Computer Science, VIT Chennai</dd>
+              <dt>Focus</dt><dd>Backend systems &amp; AI/ML</dd>
+              <dt>Status</dt><dd>Open to opportunities</dd>
+              <dt>Deepening</dt><dd>PostgreSQL, pgvector / RAG, backend architecture, data structures &amp; algorithms</dd>
+            </dl>
+          </div>
+          <div class="folio"><i>The Portfolio Issue</i><span>Introduction</span><b>5</b></div>
+        </div>
+      </div>
+      <div class="face back"><div class="shade"></div>
+        <div class="page l">
+          <div class="kicker">The Experience · No. 1</div>
+          <h2 class="hed m">Inside the data vault</h2>
+          <p class="dek">As a cybersecurity and data security intern at Hero FinCorp, Shiv worked on the unglamorous machinery that keeps sensitive financial data where it belongs.</p>
+          <div class="meta"><span>Hero FinCorp</span><span>Cybersecurity &amp; Data Security Intern</span><span>Summer 2026</span></div>
+          <figure class="cap" style="margin-top:14px">
+            <div class="shot" style="height:215px">
+              <img src="images/exp-1.png" alt="Hero FinCorp internship" onerror="this.closest('.shot').classList.add('empty')">
+              <div class="ph">Screenshot / photo<code>images/exp-1.png</code></div>
+            </div>
+            <figcaption><b>Photo</b>Add a screenshot or photo from the internship.</figcaption>
+          </figure>
+          <div class="cols" style="margin-top:14px">
+            <p class="drop">Working hands-on with Forcepoint DLP, data-classification frameworks and SCCM agent deployment across the organization, Shiv learned how security policy meets the messy reality of thousands of endpoints.</p>
+            <p>Along the way he investigated and documented an incompatibility between Forcepoint and WPS Office, a genuine security finding that informed endpoint configuration.</p>
+            <p>To test whether classification rules would hold, he generated synthetic PII datasets across multiple file formats, modelled on Indian data-protection standards.</p>
+            <p>He also analysed SCCM agent deployment statistics to assess endpoint coverage and compliance.</p>
+          </div>
+          <div class="redbox" style="margin-top:14px">
+            <h4>Applied frameworks &amp; tools</h4>
+            <div class="chips inv"><span>Forcepoint DLP</span><span>SCCM</span><span>RBI IT Framework</span><span>DPDPA 2023</span></div>
+          </div>
+          <div class="folio"><b>6</b><span>Experience</span><i>The Portfolio Issue</i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LEAF 3 : EXPERIENCE (right) | PROJECTS (left) ===================== -->
+    <section class="leaf">
+      <div class="face front"><div class="shade"></div>
+        <div class="page r">
+          <div class="kicker">The Experience · No. 2</div>
+          <h2 class="hed m">Three years of hackathons</h2>
+          <p class="dek">As Management Lead of the IEEE Technical Club, Shiv spent three years on the other side of the hackathon: the one who makes it happen.</p>
+          <div class="meta"><span>IEEE Technical Club</span><span>Management Lead</span><span>3 years</span></div>
+          <figure class="cap" style="margin-top:14px">
+            <div class="shot" style="height:190px">
+              <img src="images/exp-2.png" alt="IEEE Technical Club" onerror="this.closest('.shot').classList.add('empty')">
+              <div class="ph">Screenshot / photo<code>images/exp-2.png</code></div>
+            </div>
+            <figcaption><b>Photo</b>Add a photo from an IEEE event or hackathon.</figcaption>
+          </figure>
+          <div class="cols" style="margin-top:14px">
+            <p class="drop">Over three years in the role, Shiv organized several hackathons, from the first plan to the final demo, and solved the recurring operational and organizational problems any club runs into.</p>
+            <p>Leadership, he found, is learned the only way it can be: by owning the work, week after week, until the club runs the way it should.</p>
+          </div>
+          <div class="bignum" style="margin-top:16px"><b>3</b><span>Years of sustained<br>ownership of club operations</span></div>
+          <hr class="rule thin">
+          <div class="pull">“Developed leadership skills through sustained ownership of club operations.”<small>— IEEE Technical Club</small></div>
+          <div class="folio"><i>The Portfolio Issue</i><span>Experience</span><b>7</b></div>
+        </div>
+      </div>
+      <div class="face back"><div class="shade"></div>
+        <div class="page l">
+          <div class="kicker">The Projects</div>
+          <h2 class="hed s" style="margin-bottom:16px">Six things built to learn by shipping</h2>
+
+          <div class="proj">
+            <div class="shot-wrap"><div class="shot"><img src="images/proj-1.png" alt="Film Festival Submission Tracker" onerror="this.closest('.shot').classList.add('empty')"><div class="ph">Screenshot<code>images/proj-1.png</code></div></div></div>
+            <div><span class="no">No. 1</span><span class="st live">In progress</span>
+              <h3>Film Festival Submission Tracker</h3>
+              <p>A backend-first build combining LLM-based structured extraction, semantic search via embeddings and a ranking layer, made to learn REST APIs, auth, async processing and AI integrations end to end.</p>
+              <div class="stack"><b>Built with</b> NestJS · PostgreSQL · pgvector · LLM APIs · Docker</div></div>
+          </div>
+
+          <div class="proj flip">
+            <div><span class="no">No. 2</span><span class="st">Shipped</span>
+              <h3>Sentiment Analysis Bot</h3>
+              <p>Benchmarked VADER (rule-based) against BERT transformers on 14K airline tweets: 89% sarcasm-detection accuracy versus a 64% VADER baseline. Deployed as an interactive dashboard.</p>
+              <div class="stack"><b>Built with</b> Python · Pandas · NLTK · Transformers · Streamlit</div></div>
+            <div class="shot-wrap"><div class="shot"><img src="images/proj-2.png" alt="Sentiment Analysis Bot" onerror="this.closest('.shot').classList.add('empty')"><div class="ph">Screenshot<code>images/proj-2.png</code></div></div></div>
+          </div>
+
+          <div class="proj">
+            <div class="shot-wrap"><div class="shot"><img src="images/proj-3.png" alt="Facial Recognition Attendance System" onerror="this.closest('.shot').classList.add('empty')"><div class="ph">Screenshot<code>images/proj-3.png</code></div></div></div>
+            <div><span class="no">No. 3</span><span class="st">Shipped</span>
+              <h3>Facial Recognition Attendance System</h3>
+              <p>A real-time attendance system using cosine-similarity matching and duplicate-safe tracking, processing a live webcam feed with optimized, low-latency identification.</p>
+              <div class="stack"><b>Built with</b> OpenCV · MTCNN · FaceNet · Python</div></div>
+          </div>
+          <div class="folio"><b>8</b><span>Projects</span><i>The Portfolio Issue</i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LEAF 4 : PROJECTS (right) | SKILLS (left) ===================== -->
+    <section class="leaf">
+      <div class="face front"><div class="shade"></div>
+        <div class="page r">
+          <div class="kicker">The Projects · Continued</div>
+          <h2 class="hed s" style="margin-bottom:16px">From embedded devices to the browser</h2>
+
+          <div class="proj flip">
+            <div><span class="no">No. 4</span><span class="st">Shipped</span>
+              <h3>IoT Secure Parcel Delivery &amp; Smart Storage</h3>
+              <p>An academic team project designing a secure parcel drop-and-storage system, built and presented for faculty project review.</p>
+              <div class="stack"><b>Built with</b> IoT · Embedded systems · Security</div></div>
+            <div class="shot-wrap"><div class="shot"><img src="images/proj-4.png" alt="IoT Secure Parcel Delivery" onerror="this.closest('.shot').classList.add('empty')"><div class="ph">Screenshot<code>images/proj-4.png</code></div></div></div>
+          </div>
+
+          <div class="proj">
+            <div class="shot-wrap"><div class="shot"><img src="images/proj-5.png" alt="Movie Recommendation Engine" onerror="this.closest('.shot').classList.add('empty')"><div class="ph">Screenshot<code>images/proj-5.png</code></div></div></div>
+            <div><span class="no">No. 5</span><span class="st">Shipped</span>
+              <h3>Movie Recommendation Engine</h3>
+              <p>A recommendation engine combining collaborative-filtering and content-based algorithms, deployed as an interactive app with real-time user ratings.</p>
+              <div class="stack"><b>Built with</b> Python · Pandas · Surprise · NumPy · Streamlit</div></div>
+          </div>
+
+          <div class="proj flip">
+            <div><span class="no">No. 6</span><span class="st">Shipped</span>
+              <h3>Screenplay Writing App</h3>
+              <p>A dependency-free, single-file browser screenplay editor with multi-project management, PDF export and industry-standard page-break visualization.</p>
+              <div class="stack"><b>Built with</b> HTML · CSS · JavaScript</div></div>
+            <div class="shot-wrap"><div class="shot"><img src="images/proj-6.png" alt="Screenplay Writing App" onerror="this.closest('.shot').classList.add('empty')"><div class="ph">Screenshot<code>images/proj-6.png</code></div></div></div>
+          </div>
+          <div class="folio"><i>The Portfolio Issue</i><span>Projects</span><b>9</b></div>
+        </div>
+      </div>
+      <div class="face back"><div class="shade"></div>
+        <div class="page l">
+          <div class="kicker">The Skills</div>
+          <h2 class="hed">What’s in the toolbox</h2>
+          <p class="dek">Five languages, nine frameworks and tools, and a clear idea of what comes next.</p>
+          <div class="sec-h">Languages</div>
+          <div class="bigmenu" style="margin-top:0">
+            <div><b>Python</b><span>01</span></div>
+            <div><b>TypeScript</b><span>02</span></div>
+            <div><b>C++</b><span>03</span></div>
+            <div><b>JavaScript</b><span>04</span></div>
+            <div><b>Java</b><span>05</span></div>
+          </div>
+          <div class="sec-h">Frameworks &amp; tools</div>
+          <div class="grid3">
+            <span>React.js</span><span>Next.js</span><span>NestJS</span>
+            <span>Tailwind CSS</span><span>Streamlit</span><span>OpenCV</span>
+            <span>Pandas</span><span>NumPy</span><span>Git / GitHub</span>
+          </div>
+          <div class="pull" style="margin-top:22px">Five languages, nine tools, one habit: ship it.<small>— The toolbox, in short</small></div>
+          <div class="folio"><b>10</b><span>Skills</span><i>The Portfolio Issue</i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LEAF 5 : SKILLS (right) | BACK COVER ===================== -->
+    <section class="leaf">
+      <div class="face front"><div class="shade"></div>
+        <div class="page r">
+          <div class="kicker">The Skills · Domains</div>
+          <h2 class="hed m">Where it all gets applied</h2>
+          <div class="domain" style="margin-top:14px;border-top:3px solid var(--ink)"><i>1</i><b>Full-stack web development</b></div>
+          <div class="domain"><i>2</i><b>Machine learning</b></div>
+          <div class="domain"><i>3</i><b>Computer vision</b></div>
+          <div class="domain"><i>4</i><b>Data security</b></div>
+          <figure class="cap" style="margin-top:20px">
+            <div class="shot" style="height:170px">
+              <img src="images/skills.jpg" alt="Workspace" onerror="this.closest('.shot').classList.add('empty')">
+              <div class="ph">Optional photo<code>images/skills.jpg</code></div>
+            </div>
+            <figcaption><b>Photo</b>Add a photo of your workspace, a certificate, or a diagram.</figcaption>
+          </figure>
+          <div class="redbox" style="margin-top:20px">
+            <h4>Currently deepening</h4>
+            <div class="chips inv"><span>PostgreSQL</span><span>pgvector / RAG</span><span>Backend architecture</span><span>Data structures &amp; algorithms</span></div>
+          </div>
+          <div class="folio"><i>The Portfolio Issue</i><span>Skills</span><b>11</b></div>
+        </div>
+      </div>
+      <div class="face back"><div class="shade"></div>
+        <div class="page back-cover">
+          <div class="frame"></div>
+          <div class="bc-in">
+            <div class="kicker">The final word</div>
+            <h2>Hope to hear from you <em>soon!</em></h2>
+            <p class="sub">Open to internships, collaborations, and interesting problems.</p>
+            <div class="contact">
+              <a href="mailto:shiv.hanjura@gmail.com"><span>Email</span><b>shiv.hanjura@gmail.com</b></a>
+              <a href="https://github.com/shivhanjura" target="_blank" rel="noopener"><span>GitHub</span><b>github.com/shivhanjura</b></a>
+              <a href="https://www.linkedin.com/in/shiv-hanjura-7b8510331" target="_blank" rel="noopener"><span>LinkedIn</span><b>linkedin.com/in/shiv-hanjura</b></a>
+            </div>
+          </div>
+          <div class="bc-foot">
+            <div class="links"><a href="#cover" data-go="0">↑ Back to the cover</a><br><a href="#index" data-go="1">↑ Contents</a></div>
+            <div class="barcode"><i></i>THE PORTFOLIO ISSUE · 2026</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
+</div>
 
-  <!-- Expanding panel overlay (pop-up content) -->
-  <div id="panel-overlay" class="panel-overlay" aria-hidden="true">
-    <button class="panel-close" aria-label="Close panel">×</button>
-    <div class="panel">
-      <div class="panel-content"></div>
-    </div>
-  </div>
-
-  <section id="experience">
-    <div class="eyebrow">01 · Experience</div>
-    <h2 class="title">Where I've worked</h2>
-    <p class="section-sub">Enterprise security experience alongside academic coursework.</p>
-
-    <div class="log-entry">
-      <div class="log-head">
-        <div>
-          <span class="log-title">Cybersecurity &amp; Data Security Intern — </span><span class="log-org">Hero FinCorp</span>
-        </div>
-        <span class="log-date">Summer 2026</span>
-      </div>
-      <div class="log-id">LOG · ENTERPRISE-DATA-SECURITY</div>
-      <ul>
-        <li>Worked hands-on with Forcepoint DLP, data classification frameworks, and SCCM agent deployment across the organization.</li>
-        <li>Investigated and documented a Forcepoint–WPS Office incompatibility, surfacing a genuine security finding that informed endpoint configuration.</li>
-        <li>Generated synthetic PII test datasets across multiple file formats to validate DLP classification rules against Indian data-protection standards.</li>
-        <li>Analysed SCCM agent deployment statistics to assess endpoint coverage and compliance.</li>
-        <li>Applied the RBI IT Framework and DPDPA 2023 to align technical controls with regulatory requirements.</li>
-      </ul>
-      <div class="tag-row">
-        <span class="tag">Forcepoint DLP</span>
-        <span class="tag">SCCM</span>
-        <span class="tag">RBI IT Framework</span>
-        <span class="tag">DPDPA 2023</span>
-      </div>
-    </div>
-
-    <div class="log-entry">
-      <div class="log-head">
-        <div>
-          <span class="log-title">Management Lead — </span><span class="log-org">IEEE Technical Club</span>
-        </div>
-        <span class="log-date">3 years</span>
-      </div>
-      <div class="log-id">LOG · CLUB-OPERATIONS</div>
-      <ul>
-        <li>Organized several hackathons over three years in this role.</li>
-        <li>Solved recurring operational and organizational problems for the club.</li>
-        <li>Developed leadership skills through sustained ownership of club operations.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="projects">
-    <div class="eyebrow">02 · Projects</div>
-    <h2 class="title">What I've built</h2>
-    <p class="section-sub">A mix of backend infrastructure, applied ML, and full-stack apps — built to learn by shipping.</p>
-
-    <div class="proj-grid">
-
-      <div class="proj-card">
-        <div class="proj-top">
-          <span class="proj-id">PROJ-001</span>
-          <span class="status status-active">In progress</span>
-        </div>
-        <h3>Film Festival Submission Tracker</h3>
-        <p>A backend-first project combining LLM-based structured extraction, semantic search via embeddings, and a ranking layer — built to learn REST APIs, auth, async processing, and AI integrations end to end.</p>
-        <div class="proj-stack">
-          <span>NestJS</span><span>PostgreSQL</span><span>pgvector</span><span>LLM APIs</span><span>Docker</span>
-        </div>
-      </div>
-
-      <div class="proj-card">
-        <div class="proj-top">
-          <span class="proj-id">PROJ-002</span>
-          <span class="status status-shipped">Shipped</span>
-        </div>
-        <h3>Sentiment Analysis Bot</h3>
-        <p>Benchmarked VADER (rule-based) against BERT transformers on 14K airline tweets — 89% sarcasm-detection accuracy vs. a 64% VADER baseline. Deployed as an interactive dashboard.</p>
-        <div class="proj-stack">
-          <span>Python</span><span>Pandas</span><span>NLTK</span><span>Transformers</span><span>Streamlit</span>
-        </div>
-      </div>
-
-      <div class="proj-card">
-        <div class="proj-top">
-          <span class="proj-id">PROJ-003</span>
-          <span class="status status-shipped">Shipped</span>
-        </div>
-        <h3>Facial Recognition Attendance System</h3>
-        <p>Real-time attendance system using cosine-similarity matching with duplicate-safe tracking, processing a live webcam feed with optimized, low-latency identification.</p>
-        <div class="proj-stack">
-          <span>OpenCV</span><span>MTCNN</span><span>FaceNet</span><span>Python</span>
-        </div>
-      </div>
-
-      <div class="proj-card">
-        <div class="proj-top">
-          <span class="proj-id">PROJ-004</span>
-          <span class="status status-shipped">Shipped</span>
-        </div>
-        <h3>IoT Secure Parcel Delivery &amp; Smart Storage</h3>
-        <p>Academic team project designing a secure parcel drop-and-storage system, built and presented for faculty project review.</p>
-        <div class="proj-stack">
-          <span>IoT</span><span>Embedded Systems</span><span>Security</span>
-        </div>
-      </div>
-
-      <div class="proj-card">
-        <div class="proj-top">
-          <span class="proj-id">PROJ-005</span>
-          <span class="status status-shipped">Shipped</span>
-        </div>
-        <h3>Movie Recommendation Engine</h3>
-        <p>Recommendation engine combining collaborative filtering and content-based algorithms, deployed as an interactive app with real-time user ratings.</p>
-        <div class="proj-stack">
-          <span>Python</span><span>Pandas</span><span>Surprise</span><span>NumPy</span><span>Streamlit</span>
-        </div>
-      </div>
-
-      <div class="proj-card">
-        <div class="proj-top">
-          <span class="proj-id">PROJ-006</span>
-          <span class="status status-shipped">Shipped</span>
-        </div>
-        <h3>Screenplay Writing App</h3>
-        <p>A dependency-free, single-file browser screenplay editor with multi-project management, PDF export, and industry-standard page-break visualization.</p>
-        <div class="proj-stack">
-          <span>HTML</span><span>CSS</span><span>JavaScript</span>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <section id="skills">
-    <div class="eyebrow">03 · Skills</div>
-    <h2 class="title">Toolbox</h2>
-
-    <div class="skill-grid">
-      <div class="skill-cat">
-        <h4>Languages</h4>
-        <div class="skill-list">
-          <span>Python</span><span>TypeScript</span><span>C++</span><span>JavaScript</span><span>Java</span>
-        </div>
-      </div>
-      <div class="skill-cat">
-        <h4>Frameworks &amp; Tools</h4>
-        <div class="skill-list">
-          <span>React.js</span><span>Next.js</span><span>NestJS</span><span>Tailwind CSS</span><span>Streamlit</span><span>OpenCV</span><span>Pandas</span><span>NumPy</span><span>Git/GitHub</span>
-        </div>
-      </div>
-      <div class="skill-cat">
-        <h4>Domains</h4>
-        <div class="skill-list">
-          <span>Full-Stack Web Dev</span><span>Machine Learning</span><span>Computer Vision</span><span>Data Security</span>
-        </div>
-      </div>
-      <div class="skill-cat">
-        <h4>Currently deepening</h4>
-        <div class="skill-list">
-          <span>PostgreSQL</span><span>pgvector / RAG</span><span>Backend architecture</span><span>Data Structures &amp; Algorithms</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="eyebrow">04 · Contact</div>
-    <h2 class="title">Get in touch</h2>
-    <p class="section-sub">Open to internships, collaborations, and interesting problems.</p>
-
-    <div class="contact-grid">
-      <div class="contact-links">
-        <a href="mailto:shiv.hanjura@gmail.com">✉ shiv.hanjura@gmail.com</a>
-        <a href="https://github.com/shivhanjura" target="_blank" rel="noopener">↗ github.com/shivhanjura</a>
-        <a href="https://www.linkedin.com/in/shiv-hanjura-7b8510331" target="_blank" rel="noopener">↗ linkedin.com/in/shiv-hanjura</a>
-      </div>
-
-      <form action="https://formspree.io/f/https://formspree.io/f/mzebperg" method="POST">
-        <input type="text" name="name" placeholder="Your name" required>
-        <input type="email" name="email" placeholder="Your email" required>
-        <textarea name="message" rows="4" placeholder="Message" required></textarea>
-        <button type="submit">Send message</button>
-        <span class="form-note">
-      </form>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  © <span id="year"></span> Shiv Hanjura — Built with HTML, CSS &amp; JS.
-</footer>
+<div class="nav" id="nav" role="navigation" aria-label="Chapters">
+  <button data-go="0">Cover</button>
+  <button data-go="1">Index</button>
+  <button data-go="2">Intro</button>
+  <button data-go="3">Experience</button>
+  <button data-go="4">Projects</button>
+  <button data-go="5">Skills</button>
+  <button data-go="6">Contact</button>
+</div>
 
 <script>
-  document.getElementById('year').textContent = new Date().getFullYear();
-  
-  document.addEventListener('mousemove', (e) => {
-    document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
-    document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
+(() => {
+  const PW = 640, PH = 860, N = 6;                 // N = number of leaves = number of turns
+  const NAMES = ['cover','index','intro','experience','projects','skills','contact'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const scaler = document.getElementById('scaler');
+  const ground = document.getElementById('ground');
+  const leaves = [...document.querySelectorAll('.leaf')];
+  const shades = leaves.map(l => [...l.querySelectorAll(':scope > .face > .shade')]);
+  const navBtns = [...document.querySelectorAll('#nav button')];
+  const hint = document.getElementById('hint');
+  const board = document.querySelector('.board');
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  let scale = 1, cur = 0, target = 0, last = performance.now();
+  let tweening = false, snapTimer = null, active = -1;
+
+  const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const yFor = p => p / N * maxScroll();
+
+  function fit(){ scale = Math.min(innerWidth / (2 * PW + 150), innerHeight / (PH + 120)); render(); }
+
+  function render(){
+    leaves.forEach((el, i) => {
+      const t = clamp(cur - i, 0, 1);
+      const e = t * t * (3 - 2 * t);                          // smoothstep: pages ease in and out
+      const z = (e < .5 ? (N - i) : i) * .8 + Math.sin(Math.PI * e) * 14;
+      el.style.transform = `translateZ(${z.toFixed(2)}px) rotateY(${(-180 * e).toFixed(2)}deg)`;
+      const sh = (0.22 * Math.sin(Math.PI * e)).toFixed(3);
+      shades[i].forEach(s => s.style.opacity = sh);
+    });
+    // recentre: closed cover sits in the middle, so does the back cover
+    const open = clamp(cur, 0, 1), close = clamp(cur - (N - 1), 0, 1);
+    const shift = -PW / 2 * (1 - open) + PW / 2 * close;
+    scaler.style.transform = `scale(${scale}) translateX(${shift.toFixed(2)}px)`;
+    const lw = PW * open, rw = PW * (1 - close);
+    ground.style.left = (-lw) + 'px';
+    ground.style.width = (lw + rw) + 'px';
+    board.style.opacity = (1 - close).toFixed(3);
+    hint.style.opacity = clamp(1 - cur * 4, 0, 1);
+
+    const a = Math.round(cur);
+    if (a !== active){
+      active = a;
+      navBtns.forEach((b, i) => b.classList.toggle('on', i === a));
+    }
+  }
+
+  function frame(now){
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const d = target - cur;
+    if (Math.abs(d) > 0.0004){
+      cur += reduce ? d : d * (1 - Math.exp(-dt * 4.2));      // slow, weighty follow
+      render();
+    } else if (cur !== target){ cur = target; render(); }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---- scroll → progress ---- */
+  function onScroll(){
+    target = clamp(scrollY / maxScroll() * N, 0, N);
+    if (tweening) return;
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => goTo(Math.round(target), true), 170);   // settle on a whole spread
+  }
+
+  /* ---- programmatic scroll (index links, nav, keys) ---- */
+  let raf = 0;
+  function goTo(n, quiet){
+    n = clamp(n, 0, N);
+    const from = scrollY, to = yFor(n), dist = Math.abs(to - from);
+    if (dist < 2){ settle(n); return; }
+    cancelAnimationFrame(raf);
+    tweening = true;
+    const dur = reduce ? 1 : (quiet ? 600 : 900 + 380 * Math.abs(n - target));
+    const t0 = performance.now();
+    const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+    const step = now => {
+      const k = clamp((now - t0) / dur, 0, 1);
+      scrollTo(0, from + (to - from) * ease(k));
+      if (k < 1) raf = requestAnimationFrame(step); else { tweening = false; settle(n); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function settle(n){ history.replaceState(null, '', '#' + NAMES[n]); }
+  const cancelTween = () => { if (tweening){ cancelAnimationFrame(raf); tweening = false; } };
+  ['wheel','touchstart'].forEach(ev => addEventListener(ev, cancelTween, {passive:true}));
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-go]');
+    if (!a) return;
+    e.preventDefault();
+    goTo(+a.dataset.go);
+  });
+  navBtns.forEach(b => b.addEventListener('click', () => goTo(+b.dataset.go)));
+
+  addEventListener('keydown', e => {
+    const k = e.key, at = Math.round(target);
+    if (['ArrowRight','ArrowDown','PageDown',' '].includes(k)){ e.preventDefault(); goTo(at + (e.shiftKey ? -1 : 1)); }
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(k)){ e.preventDefault(); goTo(at - 1); }
+    else if (k === 'Home'){ e.preventDefault(); goTo(0); }
+    else if (k === 'End'){ e.preventDefault(); goTo(N); }
   });
 
-  // Bookmark / panel interactions
-  (function(){
-    const bookmarks = document.querySelectorAll('.bookmark');
-    const overlay = document.getElementById('panel-overlay');
-    const panelContent = overlay.querySelector('.panel-content');
-    const closeBtn = overlay.querySelector('.panel-close');
+  addEventListener('scroll', onScroll, {passive:true});
+  addEventListener('resize', () => { fit(); scrollTo(0, yFor(target)); });
 
-    function openPanel(targetId){
-      const section = document.getElementById(targetId);
-      if(!section) return;
-      // copy section content into panel
-      panelContent.innerHTML = '';
-      const clone = section.cloneNode(true);
-      // remove eyebrow numbers in cloned view to keep things tidy
-      const eyebrow = clone.querySelector('.eyebrow');
-      if(eyebrow) eyebrow.remove();
-      panelContent.appendChild(clone);
-      overlay.classList.add('open');
-      overlay.setAttribute('aria-hidden','false');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closePanel(){
-      overlay.classList.remove('open');
-      overlay.setAttribute('aria-hidden','true');
-      panelContent.innerHTML = '';
-      document.body.style.overflow = '';
-    }
-
-    bookmarks.forEach(b=>{
-      const target = b.getAttribute('data-target');
-      b.addEventListener('click', ()=> openPanel(target));
-      b.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPanel(target); } });
-    });
-
-    closeBtn.addEventListener('click', closePanel);
-    overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closePanel(); });
-    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closePanel(); });
-  })();
+  /* ---- deep links: index.html#projects opens straight to that spread ---- */
+  const start = NAMES.indexOf(location.hash.slice(1));
+  fit();
+  if (start > 0){
+    scrollTo(0, yFor(start));
+    target = cur = start;
+    render();
+  }
+  history.scrollRestoration = 'manual';
+  onScroll();
+  requestAnimationFrame(frame);
+})();
 </script>
-
 </body>
 </html>
